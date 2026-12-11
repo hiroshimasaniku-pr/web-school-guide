@@ -96,3 +96,55 @@
     }
   }, true);
 })();
+
+// 動画（12歳からの寮生活）：押したときだけYouTubeを読み込む。ヒーローのボタンはポップアップ、セクションはその場で再生
+(function () {
+  var btns = document.querySelectorAll('[data-movie]');
+  if (!btns.length) return;
+  function iframe(id) {
+    var f = document.createElement('iframe');
+    f.src = 'https://www.youtube-nocookie.com/embed/' + id + '?autoplay=1&rel=0&playsinline=1';
+    f.title = '12歳からの寮生活 Vol.1「中学から全寮制って実際どう？」';
+    f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+    f.allowFullscreen = true;
+    return f;
+  }
+  function track(place) {
+    if (typeof gtag === 'function') gtag('event', 'video_play', { video_title: '12歳からの寮生活 Vol.1', placement: place });
+  }
+  var modal, last;
+  function close() {
+    if (!modal) return;
+    modal.classList.remove('open');
+    modal.querySelector('.mv-frame').innerHTML = '';
+    document.body.classList.remove('mv-lock');
+    if (last) last.focus();
+  }
+  function open(id) {
+    if (!modal) {
+      modal = document.createElement('div');
+      modal.className = 'mv-modal';
+      modal.setAttribute('role', 'dialog');
+      modal.setAttribute('aria-modal', 'true');
+      modal.setAttribute('aria-label', '動画：12歳からの寮生活 Vol.1');
+      modal.innerHTML = '<div class="mv-box"><button class="x" type="button" aria-label="閉じる">×</button><div class="mv-frame"></div></div>';
+      document.body.appendChild(modal);
+      modal.querySelector('.x').addEventListener('click', close);
+      modal.addEventListener('click', function (e) { if (e.target === modal) close(); });
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
+    }
+    modal.querySelector('.mv-frame').appendChild(iframe(id));
+    modal.classList.add('open');
+    document.body.classList.add('mv-lock');
+    modal.querySelector('.x').focus();
+  }
+  btns.forEach(function (b) {
+    b.addEventListener('click', function () {
+      var id = b.getAttribute('data-movie');
+      track(b.getAttribute('data-place') || '');
+      if (b.hasAttribute('data-inline')) { b.parentNode.replaceChild(iframe(id), b); return; }
+      last = b;
+      open(id);
+    });
+  });
+})();
